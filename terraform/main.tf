@@ -29,7 +29,6 @@ module "ctf_instance" {
   instance_type      = "t3.small"
   subnet_id          = module.networking.subnet_id
   security_group_id  = module.networking.security_group_id
-  key_name           = var.key_name
   user_data          = file("${path.root}/bash/setup_vuln.sh")
 }
 
@@ -54,7 +53,4 @@ module "ctf_instance_from_ami" {
   instance_type      = "t3.small"
   subnet_id          = module.networking.subnet_id
   security_group_id  = module.networking.security_group_id
-  key_name           = var.key_name
-
-
 }
