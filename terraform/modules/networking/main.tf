@@ -10,9 +10,6 @@ resource "aws_subnet" "this" {
   tags = { Name = "${var.name}-subnet" }
 }
 
-# -------------------------
-# Security group for vulnerable EC2
-# -------------------------
 resource "aws_security_group" "vuln_sg" {
   name   = "${var.name}-vuln-sg"
   vpc_id = aws_vpc.this.id
@@ -32,7 +29,17 @@ resource "aws_security_group" "vuln_sg" {
     protocol    = "icmp"
     cidr_blocks = ["0.0.0.0/0"]
   }
-
+  
+  # extra rules from variable
+  dynamic "ingress" {
+    for_each = var.extra_ingress_rules
+    content {
+      from_port   = ingress.value.from_port
+      to_port     = ingress.value.to_port
+      protocol    = ingress.value.protocol
+      cidr_blocks = ingress.value.cidr_blocks
+    }
+  }
   # Outbound - allow all
   egress {
     from_port   = 0
@@ -44,43 +51,6 @@ resource "aws_security_group" "vuln_sg" {
   tags = { Name = "${var.name}-vuln-sg" }
 }
 
-# -------------------------
-# Security group for CTFd EC2
-# -------------------------
-resource "aws_security_group" "ctfd_sg" {
-  name   = "${var.name}-ctfd-sg"
-  vpc_id = aws_vpc.this.id
-
-  # SSH for admin
-  ingress {
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = ["<YOUR_PUBLIC_IP>/32"]
-  }
-
-  # CTFd web UI on port 8000
-  ingress {
-    from_port   = 8000
-    to_port     = 8000
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  # Outbound - allow all
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
-
-  tags = { Name = "${var.name}-ctfd-sg" }
-}
-
-# -------------------------
-# Internet Gateway & Routing
-# -------------------------
 resource "aws_internet_gateway" "igw" {
   vpc_id = aws_vpc.this.id
   tags   = { Name = "${var.name}-igw" }
