@@ -31,7 +31,7 @@ module "vuln_sg" {
 }
 
 # SG for CTFd EC2
-module "CTFD_sg" {
+module "ctfd_sg" {
   source       = "./modules/sg"
   name         = "ctf-ctfd-sg"
   vpc_id       = module.networking.vpc_id
