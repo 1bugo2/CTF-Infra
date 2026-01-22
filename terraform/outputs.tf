@@ -24,7 +24,7 @@ output "subnet_id" {
 
 output "vuln_security_group_id" {
   description = "Security group ID applied to the EC2 instance"
-  value       = module.vuln_sg.security_group_id
+  value       = module.vuln_sg.ID
 }
 
 output "ctfd_instance_ip" {
@@ -32,5 +32,5 @@ output "ctfd_instance_ip" {
 }
 output "ctfd_security_group_id" {
   description = "Security group ID applied to the EC2 instance"
-  value       = module.ctfd_sg.security_group_id
+  value       = module.ctfd_sg.ID
 }
