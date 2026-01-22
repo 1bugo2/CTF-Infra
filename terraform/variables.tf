@@ -30,7 +30,6 @@ variable "subnet_cidr" {
 }
 
 variable "user_data" {
-  description = "Path to user_data script for EC2 instance"
+  description = "Path to setup_vuln script for EC2 instance"
   type        = string
-  default     = "${path.module}/userdata.sh"
 }
