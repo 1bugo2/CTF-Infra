@@ -22,11 +22,15 @@ output "subnet_id" {
   value       = module.networking.subnet_id
 }
 
-output "security_group_id" {
+output "vuln_security_group_id" {
   description = "Security group ID applied to the EC2 instance"
-  value       = module.networking.security_group_id
+  value       = module.vuln_sg.id
 }
 
 output "ctfd_instance_ip" {
-  value = aws_instance.ctfd.public_ip
+  value = module.ctfd_instance.public_ip
+}
+output "ctfd_security_group_id" {
+  description = "Security group ID applied to the EC2 instance"
+  value       = module.ctfd_sg.id
 }

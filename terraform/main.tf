@@ -13,7 +13,7 @@ data "aws_ami" "ubuntu" {
   }
 }
 
-# create networking
+# Create networking
 module "networking" {
   source       = "./modules/networking"
   name         = "ctf"
@@ -21,17 +21,41 @@ module "networking" {
   subnet_cidr  = "10.0.1.0/24"
 }
 
-#build vuln ec2
-module "ctf_instance" {
-  source             = "./modules/ec2_instance"
-  name               = "ctf-vuln"
-  ami                = data.aws_ami.ubuntu.id
-  instance_type      = "t3.small"
-  subnet_id          = module.networking.subnet_id
-  security_group_id  = module.networking.security_group_id
-  user_data          = file("${path.root}/bash/setup_vuln.sh")
+# Security Groups
+
+# SG for vulnerable EC2
+module "vuln_sg" {
+  source       = "./modules/sg"
+  name         = "ctf-vuln-sg"
+  vpc_id       = module.networking.vpc_id
+  ingress_rules = [
+    { from_port = 22, to_port = 22, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] },
+    { from_port = -1, to_port = -1, protocol = "icmp", cidr_blocks = ["0.0.0.0/0"] }
+  ]
 }
 
+# SG for CTFd EC2
+module "ctfd_sg" {
+  source       = "./modules/sg"
+  name         = "ctf-ctfd-sg"
+  vpc_id       = module.networking.vpc_id
+  ingress_rules = [
+    { from_port = 8000, to_port = 8000, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] }
+  ]
+}
+
+# Vulnerable EC2 instance
+module "ctf_instance" {
+  source            = "./modules/ec2_instance"
+  name              = "ctf-vuln"
+  ami               = data.aws_ami.ubuntu.id
+  instance_type     = "t3.small"
+  subnet_id         = module.networking.subnet_id
+  security_group_id = module.vuln_sg.id
+  user_data         = file("${path.root}/bash/setup_vuln.sh")
+}
+
+# Create AMI from vuln instance
 module "ctf_ami" {
   source              = "./modules/ami"
   source_instance_id  = module.ctf_instance.instance_id
@@ -46,21 +70,23 @@ module "ctf_ami" {
   depends_on = [module.ctf_instance]
 }
 
+# Deploy EC2 from created AMI
 module "ctf_instance_from_ami" {
   source             = "./modules/ec2_instance"
   name               = "ctf-vuln-from-ami"
   ami                = module.ctf_ami.ami_id
   instance_type      = "t3.small"
   subnet_id          = module.networking.subnet_id
-  security_group_id  = module.networking.security_group_id
+  security_group_id  = module.vuln_sg.id
 }
 
+# CTFd EC2 instance
 module "ctfd_instance" {
-  source             = "./modules/ec2_instance"
-  name               = "ctfd-server"
-  ami                = data.aws_ami.ubuntu.id
-  instance_type      = "t3.small"
-  subnet_id          = module.networking.subnet_id
-  security_group_id  = module.networking.security_group_id
-  user_data          = file("${path.root}/bash/setup_ctfd.sh")
+  source            = "./modules/ec2_instance"
+  name              = "ctfd-server"
+  ami               = data.aws_ami.ubuntu.id
+  instance_type     = "t3.small"
+  subnet_id         = module.networking.subnet_id
+  security_group_id = module.ctfd_sg.id
+  user_data         = file("${path.root}/bash/setup_ctfd.sh")
 }
