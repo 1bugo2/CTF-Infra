@@ -10,12 +10,6 @@ output "ctf_instance_public_ip" {
   value       = module.ctf_instance.public_ip
 }
 
-# Optional: private IP if needed
-output "ctf_instance_private_ip" {
-  description = "Private IP of the vulnerable CTF EC2 instance"
-  value       = module.ctf_instance.private_ip
-}
-
 # ===== Networking outputs =====
 
 output "vpc_id" {
