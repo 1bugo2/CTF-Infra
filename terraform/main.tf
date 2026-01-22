@@ -31,7 +31,7 @@ module "networking" {
 
 # SG for vulnerable EC2
 module "vuln_sg" {
-  source       = "./modules/security_group"
+  source       = "./modules/sg"
   name         = "ctf-vuln-sg"
   vpc_id       = module.networking.vpc_id
   ingress_rules = [
@@ -42,7 +42,7 @@ module "vuln_sg" {
 
 # SG for CTFd EC2
 module "ctfd_sg" {
-  source       = "./modules/security_group"
+  source       = "./modules/sg"
   name         = "ctf-ctfd-sg"
   vpc_id       = module.networking.vpc_id
   ingress_rules = [
