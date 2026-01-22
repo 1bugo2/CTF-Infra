@@ -2,6 +2,7 @@ provider "aws" {
   region = var.aws_region
 }
 
+# Base Ubuntu 22.04 AMI (used for first build)
 data "aws_ami" "ubuntu" {
   most_recent = true
   owners      = ["099720109477"] # Canonical
@@ -12,12 +13,16 @@ data "aws_ami" "ubuntu" {
   }
 }
 
+# Create networking
 module "networking" {
   source       = "./modules/networking"
   name         = "ctf"
   vpc_cidr     = "10.0.0.0/16"
   subnet_cidr  = "10.0.1.0/24"
 }
+
+# Security Groups
+
 # SG for vulnerable EC2
 module "vuln_sg" {
   source       = "./modules/sg"
@@ -39,7 +44,7 @@ module "ctfd_sg" {
   ]
 }
 
-
+# Vulnerable EC2 instance
 module "ctf_instance" {
   source            = "./modules/ec2_instance"
   name              = "ctf-vuln"
@@ -50,7 +55,32 @@ module "ctf_instance" {
   user_data         = file("${path.root}/bash/setup_vuln.sh")
 }
 
+# Create AMI from vuln instance
+module "ctf_ami" {
+  source              = "./modules/ami"
+  source_instance_id  = module.ctf_instance.instance_id
+  ami_name            = "ctf-vuln-ami"
+  description         = "CTF vulnerable Ubuntu 22.04 image with sudo find misconfig"
 
+  tags = {
+    Environment = "ctf"
+    Role        = "vulnerable-target"
+  }
+
+  depends_on = [module.ctf_instance]
+}
+
+# Deploy EC2 from created AMI
+module "ctf_instance_from_ami" {
+  source             = "./modules/ec2_instance"
+  name               = "ctf-vuln-from-ami"
+  ami                = module.ctf_ami.ami_id
+  instance_type      = "t3.small"
+  subnet_id          = module.networking.subnet_id
+  security_group_id  = module.vuln_sg.id
+}
+
+# CTFd EC2 instance
 module "ctfd_instance" {
   source            = "./modules/ec2_instance"
   name              = "ctfd-server"
