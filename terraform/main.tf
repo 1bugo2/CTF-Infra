@@ -26,7 +26,7 @@ module "ctf_instance" {
   source             = "./modules/ec2_instance"
   name               = "ctf-vuln"
   ami                = data.aws_ami.ubuntu.id
-  instance_type      = "t3.micro"
+  instance_type      = "t3.small"
   subnet_id          = module.networking.subnet_id
   security_group_id  = module.networking.security_group_id
   key_name           = var.key_name
@@ -47,17 +47,14 @@ module "ctf_ami" {
   depends_on = [module.ctf_instance]
 }
 
-# ----------------------------
-# BONUS: SECOND INSTANCE FROM AMI
-# ----------------------------
 module "ctf_instance_from_ami" {
   source             = "./modules/ec2_instance"
   name               = "ctf-vuln-from-ami"
   ami                = module.ctf_ami.ami_id
-  instance_type      = "t3.micro"
+  instance_type      = "t3.small"
   subnet_id          = module.networking.subnet_id
   security_group_id  = module.networking.security_group_id
   key_name           = var.key_name
 
-  # No user_data here — baked into the AMI
+
 }
