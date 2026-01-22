@@ -2,9 +2,7 @@ provider "aws" {
   region = var.aws_region
 }
 
-# -------------------------
-# Base Ubuntu AMI
-# -------------------------
+
 data "aws_ami" "ubuntu" {
   most_recent = true
   owners      = ["099720109477"] # Canonical
@@ -14,10 +12,24 @@ data "aws_ami" "ubuntu" {
     values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
   }
 }
+locals {
+  sg_configs = {
+    vuln = {
+      name = "ctf-vuln-sg"
+      ingress_rules = [
+        { from_port = 22, to_port = 22, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] },
+        { from_port = -1, to_port = -1, protocol = "icmp", cidr_blocks = ["0.0.0.0/0"] }
+      ]
+    }
+    ctfd = {
+      name = "ctf-ctfd-sg"
+      ingress_rules = [
+        { from_port = 8000, to_port = 8000, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] }
+      ]
+    }
+  }
+}
 
-# -------------------------
-# Networking: VPC + Subnet + IGW + routing
-# -------------------------
 module "networking" {
   source       = "./modules/networking"
   name         = "ctf"
@@ -25,34 +37,17 @@ module "networking" {
   subnet_cidr  = "10.0.1.0/24"
 }
 
-# -------------------------
-# Security Groups
-# -------------------------
 
-# SG for vulnerable EC2
 module "sg" {
-  source       = "./modules/sg"
-  name         = "ctf-vuln-sg"
-  vpc_id       = module.networking.vpc_id
-  ingress_rules = [
-    { from_port = 22, to_port = 22, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] },
-    { from_port = -1, to_port = -1, protocol = "icmp", cidr_blocks = ["0.0.0.0/0"] }
-  ]
+  source   = "./modules/sg"
+  for_each = local.sg_configs
+
+  name          = each.value.name
+  vpc_id        = module.networking.vpc_id
+  ingress_rules = each.value.ingress_rules
 }
 
-# SG for CTFd EC2
-module "sg" {
-  source       = "./modules/sg"
-  name         = "ctf-ctfd-sg"
-  vpc_id       = module.networking.vpc_id
-  ingress_rules = [
-    { from_port = 8000, to_port = 8000, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] }
-  ]
-}
 
-# -------------------------
-# Vulnerable EC2
-# -------------------------
 module "ctf_instance" {
   source            = "./modules/ec2_instance"
   name              = "ctf-vuln"
@@ -63,9 +58,7 @@ module "ctf_instance" {
   user_data         = file("${path.root}/bash/setup_vuln.sh")
 }
 
-# -------------------------
-# CTFd EC2
-# -------------------------
+
 module "ctfd_instance" {
   source            = "./modules/ec2_instance"
   name              = "ctfd-server"
