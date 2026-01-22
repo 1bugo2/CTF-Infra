@@ -29,8 +29,3 @@ variable "subnet_cidr" {
   default     = "10.0.1.0/24"
 }
 
-variable "user_data" {
-  description = "Path to setup_vuln script for EC2 instance"
-  type        = string
-  default     = "./"
-}
