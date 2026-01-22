@@ -24,7 +24,7 @@ output "subnet_id" {
 
 output "security_group_id" {
   description = "Security group ID applied to the EC2 instance"
-  value       = module.networking.security_group_id
+  value       = module.sg.security_group_id
 }
 
 output "ctfd_instance_ip" {
