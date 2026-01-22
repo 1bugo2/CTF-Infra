@@ -48,7 +48,7 @@ module "ctf_instance" {
   subnet_id         = module.networking.subnet_id
   security_group_id = module.vuln_sg.id
   user_data         = file("${path.root}/bash/setup_vuln.sh")
-  availability_zone = "us-east-1a"
+  availability_zone = "us-east-1"
 }
 
 
@@ -60,5 +60,5 @@ module "ctfd_instance" {
   subnet_id         = module.networking.subnet_id
   security_group_id = module.ctfd_sg.id
   user_data         = file("${path.root}/bash/setup_ctfd.sh")
-  availability_zone = "us-east-1a"
+  availability_zone = "us-east-1"
 }
