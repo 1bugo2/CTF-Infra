@@ -2,6 +2,7 @@ provider "aws" {
   region = var.aws_region
 }
 
+# Base Ubuntu 22.04 AMI (used for first build)
 data "aws_ami" "ubuntu" {
   most_recent = true
   owners      = ["099720109477"] # Canonical
@@ -11,20 +12,52 @@ data "aws_ami" "ubuntu" {
     values = ["ubuntu/images/hvm-ssd/ubuntu-jammy-22.04-amd64-server-*"]
   }
 }
+
+# create networking
 module "networking" {
-  source     = "./modules/networking"
-  name       = "ctf"
-  vpc_cidr   = "10.0.0.0/16"
-  subnet_cidr= "10.0.1.0/24"
+  source       = "./modules/networking"
+  name         = "ctf"
+  vpc_cidr     = "10.0.0.0/16"
+  subnet_cidr  = "10.0.1.0/24"
 }
 
+#build vuln ec2
 module "ctf_instance" {
-  source          = "./modules/ec2_instance"
-  name            = "ctf-vuln"
-  ami             = data.aws_ami.ubuntu.id
-  instance_type   = "t3.micro"
-  subnet_id       = module.networking.subnet_id
-  security_group_id = module.networking.security_group_id
-  key_name        = var.key_name
-  user_data = file("${path.root}/bash/setup_vuln.sh")
+  source             = "./modules/ec2_instance"
+  name               = "ctf-vuln"
+  ami                = data.aws_ami.ubuntu.id
+  instance_type      = "t3.micro"
+  subnet_id          = module.networking.subnet_id
+  security_group_id  = module.networking.security_group_id
+  key_name           = var.key_name
+  user_data          = file("${path.root}/bash/setup_vuln.sh")
+}
+
+module "ctf_ami" {
+  source              = "./modules/ami"
+  source_instance_id  = module.ctf_instance.instance_id
+  ami_name            = "ctf-vuln-ami"
+  description         = "CTF vulnerable Ubuntu 22.04 image with sudo find misconfig"
+
+  tags = {
+    Environment = "ctf"
+    Role        = "vulnerable-target"
+  }
+
+  depends_on = [module.ctf_instance]
+}
+
+# ----------------------------
+# BONUS: SECOND INSTANCE FROM AMI
+# ----------------------------
+module "ctf_instance_from_ami" {
+  source             = "./modules/ec2_instance"
+  name               = "ctf-vuln-from-ami"
+  ami                = module.ctf_ami.ami_id
+  instance_type      = "t3.micro"
+  subnet_id          = module.networking.subnet_id
+  security_group_id  = module.networking.security_group_id
+  key_name           = var.key_name
+
+  # No user_data here — baked into the AMI
 }
