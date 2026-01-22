@@ -8,8 +8,3 @@ variable "user_data" {
   default     = null
   description = "Optional user_data script (used only for base instance build)"
 }
-variable "availability_zone" {
-  description = "The availability zone to launch the EC2 in"
-  type        = string
-  default     = null
-}
