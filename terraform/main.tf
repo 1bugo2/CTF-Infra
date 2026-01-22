@@ -2,6 +2,7 @@ provider "aws" {
   region = var.aws_region
 }
 
+data "aws_availability_zones" "available" {}
 
 data "aws_ami" "ubuntu" {
   most_recent = true
@@ -49,6 +50,7 @@ module "ctf_instance" {
   subnet_id         = module.networking.subnet_id
   security_group_id = module.vuln_sg.id
   user_data         = file("${path.root}/bash/setup_vuln.sh")
+  availability_zone = data.aws_availability_zones.available.names[0]
 }
 
 
@@ -60,4 +62,5 @@ module "ctfd_instance" {
   subnet_id         = module.networking.subnet_id
   security_group_id = module.ctfd_sg.id
   user_data         = file("${path.root}/bash/setup_ctfd.sh")
+  availability_zone = data.aws_availability_zones.available.names[0]
 }
