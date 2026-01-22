@@ -75,26 +75,3 @@ module "ctfd_instance" {
   security_group_id = module.ctfd_sg.id
   user_data         = file("${path.root}/bash/setup_ctfd.sh")
 }
-
-# -------------------------
-# Outputs
-# -------------------------
-output "vuln_instance_ip" {
-  description = "Public IP of the vulnerable EC2"
-  value       = module.ctf_instance.public_ip
-}
-
-output "ctfd_instance_ip" {
-  description = "Public IP of the CTFd server"
-  value       = module.ctfd_instance.public_ip
-}
-
-output "vuln_sg_id" {
-  description = "Security Group ID for vulnerable EC2"
-  value       = module.vuln_sg.id
-}
-
-output "ctfd_sg_id" {
-  description = "Security Group ID for CTFd EC2"
-  value       = module.ctfd_sg.id
-}
