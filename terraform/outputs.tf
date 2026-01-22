@@ -28,7 +28,7 @@ output "vuln_security_group_id" {
 }
 
 output "ctfd_instance_ip" {
-  value = module_instance.ctfd.public_ip
+  value = module.instance_ctfd.public_ip
 }
 output "ctfd_security_group_id" {
   description = "Security group ID applied to the EC2 instance"
