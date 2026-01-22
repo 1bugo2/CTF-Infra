@@ -4,22 +4,28 @@ resource "aws_vpc" "this" {
 }
 
 resource "aws_subnet" "this" {
-  vpc_id            = aws_vpc.this.id
-  cidr_block        = var.subnet_cidr
+  vpc_id                  = aws_vpc.this.id
+  cidr_block              = var.subnet_cidr
   map_public_ip_on_launch = true
   tags = { Name = "${var.name}-subnet" }
 }
 
-resource "aws_security_group" "this" {
+# -------------------------
+# Security group for vulnerable EC2
+# -------------------------
+resource "aws_security_group" "vuln_sg" {
+  name   = "${var.name}-vuln-sg"
   vpc_id = aws_vpc.this.id
 
+  # SSH for admin
   ingress {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["<YOUR_PUBLIC_IP>/32"]
   }
 
+  # ICMP for ping/troubleshooting
   ingress {
     from_port   = -1
     to_port     = -1
@@ -27,6 +33,7 @@ resource "aws_security_group" "this" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # Outbound - allow all
   egress {
     from_port   = 0
     to_port     = 0
@@ -34,8 +41,46 @@ resource "aws_security_group" "this" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
-  tags = { Name = "${var.name}-sg" }
+  tags = { Name = "${var.name}-vuln-sg" }
 }
+
+# -------------------------
+# Security group for CTFd EC2
+# -------------------------
+resource "aws_security_group" "ctfd_sg" {
+  name   = "${var.name}-ctfd-sg"
+  vpc_id = aws_vpc.this.id
+
+  # SSH for admin
+  ingress {
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["<YOUR_PUBLIC_IP>/32"]
+  }
+
+  # CTFd web UI on port 8000
+  ingress {
+    from_port   = 8000
+    to_port     = 8000
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  # Outbound - allow all
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = { Name = "${var.name}-ctfd-sg" }
+}
+
+# -------------------------
+# Internet Gateway & Routing
+# -------------------------
 resource "aws_internet_gateway" "igw" {
   vpc_id = aws_vpc.this.id
   tags   = { Name = "${var.name}-igw" }
