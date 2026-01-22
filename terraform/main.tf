@@ -17,5 +17,5 @@ module "ctf_instance" {
   subnet_id       = module.networking.subnet_id
   security_group_id = module.networking.security_group_id
   key_name        = aws_key_pair.ctf.key_name
-  user_data       = "${path.module}/userdata.sh"
+  user_data = file("${path.module}/userdata.sh")
 }
