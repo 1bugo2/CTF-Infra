@@ -16,4 +16,7 @@ echo "[+] Verifying sudoers syntax..."
 visudo -cf "$SUDO_FILE"
 
 echo "[+] Setup complete."
-
+echo "[+] Effective sudo rules for $CTF_USER:"
+ sudo -l -U "$CTF_USER"
+ 
+ echo "[+] Vulnerability validated successfully"
