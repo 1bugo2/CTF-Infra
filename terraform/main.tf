@@ -34,15 +34,6 @@ module "vuln_sg" {
   ]
 }
 
-# SG for CTFd EC2
-module "ctfd_sg" {
-  source       = "./modules/sg"
-  name         = "ctf-ctfd-sg"
-  vpc_id       = module.networking.vpc_id
-  ingress_rules = [
-    { from_port = 8000, to_port = 8000, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] }
-  ]
-}
 
 # Vulnerable EC2 instance
 module "ctf_instance" {
@@ -78,15 +69,4 @@ module "ctf_instance_from_ami" {
   instance_type      = "t3.small"
   subnet_id          = module.networking.subnet_id
   security_group_id  = module.vuln_sg.id
-}
-
-# CTFd EC2 instance
-module "ctfd_instance" {
-  source            = "./modules/ec2_instance"
-  name              = "ctfd-server"
-  ami               = data.aws_ami.ubuntu.id
-  instance_type     = "t3.small"
-  subnet_id         = module.networking.subnet_id
-  security_group_id = module.ctfd_sg.id
-  user_data         = file("${path.root}/bash/setup_ctfd.sh")
 }
