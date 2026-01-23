@@ -2,7 +2,7 @@
 
 
 
-## Overview
+# Overview
 This project implements an end-to-end Capture The Flag environment showcasing a real-world sudo privilege escalation vulnerability on Ubuntu using command find.
 
 The solution integrates:
@@ -20,7 +20,8 @@ A custom CTFd plugin for infrastructure reachability validation
 A Jenkins pipeline that automates provisioning and artifact generation
 
 This design ensures the environment is fully reproducible, CI/CD-friendly, and verifiable.
-## Prerequisites
+
+# Prerequisites
 AWS account with IAM access key & secret
 
 A clean slate machine for Jenkins server
@@ -29,12 +30,39 @@ GitLab repository access for Jenkins SCM
 
 A clean slate Ubuntu machine for CTFd
 
+# Vulnerable Ubuntu Setup
 
+This task configures an Ubuntu 22.04 system into an intentionally vulnerable CTF target by introducing a controlled sudo misconfiguration using the find binary.
 
+The goal is to demonstrate a sudo-based privilege escalation scenario that can be reproduced reliably for training and CTF purposes.
 
-## Integrate with your tools
+## Files
 
-* [Set up project integrations](https://gitlab.com/NoamY1/task/-/settings/integrations)
+**Location:** `bash/`
+
+| File | Purpose |
+|------|--------|
+| `vuln_setup.sh` | Creates the vulnerable configuration |
+| `validate_vuln.sh` | Verifies the misconfiguration exists |
+| `cleanup_vuln.sh` | Removes the vulnerable configuration |
+
+---
+
+## Vulnerable Setup Script
+
+**File:** `bash/vuln_setup.sh`
+
+This script performs the following actions:
+
+---
+
+### 1) Creates a Dedicated Non-Root User
+
+```bash
+CTF_USER="ctf"
+
+id "$CTF_USER" &>/dev/null || useradd -m -s /bin/bash "$CTF_USER"
+echo "ctf:CtfP@ssw0rd123!" | chpasswd
 
 ## Collaborate with your team
 
