@@ -23,13 +23,13 @@ output "vuln_security_group_id" {
   value       = module.vuln_sg.id
 }
 
-output "ctf_instance_id" {
-  description = "EC2 Instance ID of the vulnerable CTF target"
+output "ctf_instance_from_ami_id" {
+  description = "EC2 Instance ID of the copy of vulnerable CTF target"
   value       = module.ctf_instance_from_ami.instance_id
 }
 
-output "ctf_instance_public_ip" {
-  description = "Public IP of the vulnerable CTF EC2 instance"
+output "ctf_instance_from_ami_public_ip" {
+  description = "Public IP of the copy of vulnerable CTF EC2 instance"
   value       = module.ctf_instance_from_ami.public_ip
 }
 
