@@ -23,4 +23,16 @@ else
   echo "[!] User $CTF_USER does not exist"
 fi
 
+echo "[+] Deleting user $CTF_USER (if exists)..."
+if id "$CTF_USER" &>/dev/null; then
+  # Kill any running processes owned by the user
+  pkill -u "$CTF_USER" || true
+
+  # Delete user and home directory
+  userdel -r "$CTF_USER"
+  echo "[+] User $CTF_USER deleted successfully"
+else
+  echo "[!] User $CTF_USER does not exist, nothing to delete"
+fi
+
 echo "[+] Exploit cleanup completed successfully"
