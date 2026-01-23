@@ -211,15 +211,17 @@ To provision the infrastructure manually:
 cd terraform
 terraform init
 terraform apply 
-yes when prompted to confirm deployment
-
+yes #when prompted to confirm deployment
+```
 after succesfull deployment, terraform prints
- all of our outputs
+all of our outputs
 
- ### Destruction Instructions
- cd terraform
+### Destruction Instructions
+ ```bash
+cd terraform
 terraform destroy
-yes when prompted to confirm deployment
+yes #when prompted to confirm deployment
+```
 This removes all AWS resources created by this project.
 
 ### Architectural Decisions
