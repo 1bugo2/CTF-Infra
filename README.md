@@ -217,7 +217,7 @@ after succesfull deployment, terraform prints
 all of our outputs
 
 ### Destruction Instructions
- ```bash
+```bash
 cd terraform
 terraform destroy
 yes #when prompted to confirm deployment
@@ -225,3 +225,11 @@ yes #when prompted to confirm deployment
 This removes all AWS resources created by this project.
 
 ### Architectural Decisions
+  subnet with IGW
+  Ensures the instance can reach the internet for package installation and automation.
+
+  User-data for running script
+  Guarantees the vulnerability is configured automatically without manual steps.
+
+  
+
