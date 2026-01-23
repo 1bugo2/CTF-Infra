@@ -1,24 +1,36 @@
-# task
+# CTF Infrastructure
 
 
 
-## Getting started
+## Overview
+This project implements an end-to-end Capture The Flag environment showcasing a real-world sudo privilege escalation vulnerability on Ubuntu using command find.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+The solution integrates:
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+A vulnerable Ubuntu machine configured via Terraform with Bash
 
-## Add your files
+AWS infrastructure provisioned using Terraform
 
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+A reproducible AMI artifact for redeployment
 
-```
-cd existing_repo
-git remote add origin https://gitlab.com/NoamY1/task.git
-git branch -M main
-git push -uf origin main
-```
+A demonstration of redeployment
+
+A custom CTFd plugin for infrastructure reachability validation
+
+A Jenkins pipeline that automates provisioning and artifact generation
+
+This design ensures the environment is fully reproducible, CI/CD-friendly, and verifiable.
+## Prerequisites
+AWS account with IAM access key & secret
+
+A clean slate machine for Jenkins server
+
+GitLab repository access for Jenkins SCM
+
+A clean slate Ubuntu machine for CTFd
+
+
+
 
 ## Integrate with your tools
 
