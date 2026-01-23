@@ -1,5 +1,3 @@
-# ===== EC2 instance outputs =====
-
 output "ctf_instance_id" {
   description = "EC2 Instance ID of the vulnerable CTF target"
   value       = module.ctf_instance.instance_id
@@ -9,8 +7,6 @@ output "ctf_instance_public_ip" {
   description = "Public IP of the vulnerable CTF EC2 instance"
   value       = module.ctf_instance.public_ip
 }
-
-# ===== Networking outputs =====
 
 output "vpc_id" {
   description = "ID of the VPC created for the CTF environment"
@@ -26,3 +22,14 @@ output "vuln_security_group_id" {
   description = "Security group ID applied to the EC2 instance"
   value       = module.vuln_sg.id
 }
+
+output "ctf_instance_id" {
+  description = "EC2 Instance ID of the vulnerable CTF target"
+  value       = module.ctf_instance_from_ami.instance_id
+}
+
+output "ctf_instance_public_ip" {
+  description = "Public IP of the vulnerable CTF EC2 instance"
+  value       = module.ctf_instance_from_ami.public_ip
+}
+
