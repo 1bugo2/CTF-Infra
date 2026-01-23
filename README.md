@@ -60,6 +60,8 @@ gives them permission to sudo run find passwordless
 
 checks it gave them the correct permissions
 
+## Vulnerable validation Script
+
 **File:** `bash/validate_vuln.sh`
 
 Checks if ctf user have permission in the file /usr/bin/find
@@ -67,6 +69,8 @@ Checks if ctf user have permission in the file /usr/bin/find
 Returns error code 1 if sudo role is missing
 
 Returns error code 2 if ctf cannot run the command sudo find
+
+## Vulnerable cleanup Script
 
 **File:** `bash/cleanup_vuln.sh`
 
