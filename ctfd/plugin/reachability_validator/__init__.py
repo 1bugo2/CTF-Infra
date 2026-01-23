@@ -1,17 +1,32 @@
 from flask import Blueprint, jsonify
 import os
 import socket
+import json
 
 def load(app):
     reachability_bp = Blueprint('reachability', __name__)
 
     @reachability_bp.route('/admin/validate', methods=['GET'])
     def validate():
-        target = os.environ.get("TARGET_IP", "0.0.0.0")
+        # 1. Locate the config.json file created by Jenkins
+        # It should be in the same folder as this __init__.py file
+        config_path = os.path.join(os.path.dirname(__file__), 'config.json')
         
+        target = "0.0.0.0" # Default fallback
+        
+        # 2. Try to read the IP from the file
         try:
-            # We try to connect to port 22 (SSH) since it's a Linux machine
-            # We set a 3-second timeout so it doesn't hang
+            if os.path.exists(config_path):
+                with open(config_path, 'r') as f:
+                    data = json.load(f)
+                    target = data.get("vulnerable_instance_ip", "0.0.0.0")
+            else:
+                return jsonify({"status": "fail", "message": "Config file missing. Did Jenkins run?"}), 500
+        except Exception as e:
+            return jsonify({"status": "error", "message": f"Error reading config: {str(e)}"}), 500
+
+        # 3. Perform the connection test
+        try:
             socket.setdefaulttimeout(3)
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             s.connect((target, 22))
@@ -29,4 +44,4 @@ def load(app):
         })
 
     app.register_blueprint(reachability_bp)
-    print("[*] Reachability Plugin: Socket-based validator loaded.")
+    print("[*] Reachability Plugin: Loaded and reading from config.json")
