@@ -14,4 +14,3 @@ sudo docker run -d \
   --user root \
   ctfd/ctfd:latest
   
-sudo docker restart ctfd
