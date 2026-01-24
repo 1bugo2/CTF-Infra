@@ -4,7 +4,17 @@ variable "aws_region" {
   type        = string
   default     = "us-east-1"
 }
+variable "ssh_key_name" {
+  description = "Name of the AWS key pair"
+  type        = string
+  default     = "ctf-terraform-key"
+}
 
+variable "ssh_private_key_path" {
+  description = "Local path to save the generated private key"
+  type        = string
+  default     = "~/.ssh/ctf-terraform.pem"
+}
 # EC2
 variable "instance_type" {
   description = "EC2 instance type for the vulnerable target"
