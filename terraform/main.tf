@@ -65,6 +65,18 @@ module "vuln_sg" {
   ]
 }
 
+# SG for CTFd EC2
+module "ctfd_sg" {
+  source = "./modules/sg"
+  name   = "ctfd-sg"
+  vpc_id = module.networking.vpc_id
+
+  ingress_rules = [
+    { from_port = 22,   to_port = 22,   protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] },   # SSH
+    { from_port = 8000, to_port = 8000, protocol = "tcp", cidr_blocks = ["0.0.0.0/0"] },   # CTFd web UI
+    { from_port = -1,   to_port = -1,   protocol = "icmp", cidr_blocks = ["0.0.0.0/0"] }   # ICMP
+  ]
+}
 
 # Vulnerable EC2 instance
 module "ctf_instance" {
