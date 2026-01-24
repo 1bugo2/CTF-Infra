@@ -14,12 +14,14 @@ This project implements an end-to-end Capture The Flag environment showcasing a 
 - A Jenkins pipeline that automates provisioning and artifact generation
 - This design ensures the environment is fully reproducible, CI/CD-friendly, and verifiable.
 
+---
 # Prerequisites
 - AWS account with IAM access key & secret
 - A clean slate machine for Jenkins server
 - GitLab repository access for Jenkins SCM
 - A clean slate Ubuntu machine for CTFd
 
+---
 # Vulnerable Ubuntu Setup
 
 This task configures an Ubuntu 22.04 system into an intentionally vulnerable CTF target by introducing a controlled sudo misconfiguration using the find binary.
@@ -67,7 +69,7 @@ This script performs the following actions:
 - Deleting all ctf user settings and user
 
 
-
+---
 
 ## Task 2 – Terraform: AWS Infrastructure
 
@@ -88,6 +90,36 @@ The infrastructure is intentionally minimal and focused on:
 The design emphasizes reproducibility, clarity, and CI/CD compatibility.
 
 ---
+
+### Prerequisites
+to run this terraform manually you the following:
+    - AWS key and secret with these roles:
+      - AmazonEC2FullAccess
+      - AmazonVPCFullAccess
+      - IAMFullAccess
+  - terraform module (if not installed run following script)
+```bash
+  #!/bin/bash
+
+# Update package list and install dependencies
+sudo apt-get update && sudo apt-get install -y gnupg software-properties-common curl
+
+# Install the HashiCorp GPG key
+curl -fsSL https://apt.releases.hashicorp.com | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+
+# Add the official HashiCorp repository
+echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
+https://apt.releases.hashicorp.com $(lsb_release -cs) main" | \
+sudo tee /etc/apt/sources.list.d/hashicorp.list
+
+# Update again and install Terraform
+sudo apt-get update && sudo apt-get install -y terraform
+
+# Verify the installation
+terraform --version
+```
+
+
 
 ### Infrastructure Components
 
@@ -125,8 +157,6 @@ The Terraform configuration provisions the following resources:
   - Deployed from the custom AMI  
   - Serves as the actual vulnerable CTF target
 
----
-
 ### User-Data Injection
 
 The initial EC2 instance uses a `user_data` script to:
@@ -159,7 +189,7 @@ Terraform files are organized under the `terraform/` directory and include:
   - **bash**  
   folder that contains the bash scripts (for home lab only the setup_vuln.sh is used)
 
----
+
 ### Terraform modules
 - **ec2_instance**  
   defines how EC2 is created
@@ -173,7 +203,7 @@ Terraform files are organized under the `terraform/` directory and include:
 - **sg**  
   defines how Security group are created
 
----
+
 ### Outputs
 
 Terraform exports the following outputs:
@@ -201,7 +231,6 @@ Terraform exports the following outputs:
 
 These outputs are consumed by the Jenkins pipeline and passed to the CTFd plugin layer.
 
----
 
 ### Deployment Instructions
 
@@ -224,4 +253,4 @@ yes #when prompted to confirm deployment
 ```
 This removes all AWS resources created by this project.
 
-
+# Task
