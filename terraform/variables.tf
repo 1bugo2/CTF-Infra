@@ -2,7 +2,7 @@
 variable "aws_region" {
   description = "AWS region to deploy resources in"
   type        = string
-  default     = "us-east-1"
+  default     = "us-west-1"
 }
 variable "ssh_key_name" {
   description = "Name of the AWS key pair"
