@@ -124,5 +124,5 @@ module "ctfd_instance" {
   subnet_id         = module.networking.subnet_id
   security_group_id = module.ctfd_sg.id
   key_name          = aws_key_pair.ctf_key_pair.key_name
-  user_data         = file("${path.root}/bash/setup_ctfd.sh")
+  user_data         = file("${path.root}/bash/docker_run.sh")
 }
