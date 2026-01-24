@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 # Stop & remove existing container if exists
-if docker ps -a --format '{{.Names}}' | grep -q '^ctfd$'; then
+if sudo docker ps -a --format '{{.Names}}' | grep -q '^ctfd$'; then
     sudo docker rm -f ctfd
 fi
 
