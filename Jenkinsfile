@@ -66,7 +66,7 @@ pipeline {
                     // Move plugin folder to /opt with sudo
                     sh """
                     ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${CTFD_IP} \
-                    "sudo mkdir -p /opt/CTFd/CTFd/plugins/reachability_validator && sudo mv /tmp/ctfd_plugin/* /opt/ctf-infrastructure/ctfd/reachability_validator"
+                    "sudo mkdir -p /opt/ctf-infrastructure/ctfd/reachability_validator && sudo mv /tmp/ctfd_plugin/* /opt/ctf-infrastructure/ctfd/reachability_validator"
                     """
 
                     // re-configuring docker
