@@ -56,7 +56,7 @@ In production, SSH keys should be generated manually and stored securely. The pi
 2. Add AWS credentials in Jenkins as:
    - aws-access-key
    - aws-secret-key
-3. Create a new Jenkins pipeline pointing to this repo.
+3. Create a new Jenkins pipeline pointing to this repo. 
 4. Click "Build Now".
 5. Open http://<CTFd_IP>:8000 and complete admin setup.
 6. Validate reachability at /admin/validate.
@@ -135,7 +135,7 @@ The infrastructure is intentionally minimal and focused on:
 The design emphasizes reproducibility, clarity, and CI/CD compatibility.
 
 ### Prerequisites
-to run this terraform manually you the following:
+to run this terraform manually you need  the following:
   - AWS IAM user with this roles:
 
     - EC2 Key Pair: ec2:CreateKeyPair, ec2:DeleteKeyPair, ec2:DescribeKeyPairs
