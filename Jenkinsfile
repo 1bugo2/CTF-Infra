@@ -1,9 +1,3 @@
-Since you've switched to SCM (Source Code Management) in your Jenkins job configuration, Jenkins will automatically handle the cloning and cleaning of your workspace before the pipeline even starts.
-
-Removing the manual git clone makes your pipeline cleaner and prevents "double-cloning." Here is the updated Jenkinsfile with those sections removed and the paths adjusted to reflect the root of your repository.
-
-Groovy
-
 pipeline {
     agent any
     tools {
