@@ -5,7 +5,7 @@ output "ssh_private_key_path" {
 
 output "ssh_key_name" {
   description = "AWS key pair name used by EC2"
-  value       = module.ctf_ssh_key.aws_key_name
+  value       = module.ctf_ssh_key.ssh_key_name
 }
 
 output "ctf_instance_id" {
