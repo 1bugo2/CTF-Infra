@@ -30,6 +30,7 @@ pipeline {
                         
                         if (!env.VULN_IP || !env.CTFD_IP) {
                             error "Terraform outputs missing: VULN_IP=${env.VULN_IP}, CTFD_IP=${env.CTFD_IP}"
+                        }
                     }
                 }
             }
