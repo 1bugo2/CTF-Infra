@@ -33,6 +33,13 @@ output "vuln_security_group_id" {
   value       = module.vuln_sg.id
 }
 
+
+output "ctfd_security_group_id" {
+  description = "Security group ID applied to the EC2 instance"
+  value       = module.ctfd_sg.id
+}
+
+
 output "ctf_instance_from_ami_id" {
   description = "EC2 Instance ID of the copy of vulnerable CTF target"
   value       = module.ctf_instance_from_ami.instance_id
