@@ -1,11 +1,11 @@
 output "ssh_private_key_path" {
   description = "Path to the generated private SSH key"
-  value       = pathexpand(var.ssh_private_key_path)
+  value       = module.ctf_ssh_key.private_key_path
 }
 
 output "ssh_key_name" {
   description = "AWS key pair name used by EC2"
-  value       = aws_key_pair.ctf_key_pair.key_name
+  value       = module.ctf_ssh_key.aws_key_name
 }
 
 output "ctf_instance_id" {
