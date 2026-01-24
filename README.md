@@ -163,7 +163,8 @@ to run this terraform manually you the following:
 ### Infrastructure Components
 
 The Terraform configuration provisions the following resources:
-
+- **SSH key**
+  will be used in jenkins to perform remote executions and tasks.
 - **VPC**  
   A dedicated VPC to isolate the CTF environment.
 
@@ -255,10 +256,17 @@ Terraform files are organized under the `terraform/` directory and include:
 - **sg**  
   defines how Security group are created
 
+- **ssh_key**  
+  define how ssh_key is created and stored
 
 ### Outputs
 
 Terraform exports the following outputs:
+- **ssh_key_name**
+  name of SSH key
+
+- **ssh_private_key_path**
+  path to ssh key
 
 - **ctf_instance_public_ip**  
   Public IP address of the vulnerable instance.
