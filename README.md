@@ -21,7 +21,48 @@ This project implements an end-to-end Capture The Flag environment showcasing a 
 - GitLab repository access for Jenkins SCM
 - A clean slate Ubuntu machine for CTFd
 
----
+# Repository / Infrastructure Architecture Overview
+## System Architecture Overview
+
+This section shows the high-level architecture of the CTF infrastructure, highlighting how components interact from infrastructure to application.
+
+## System Architecture Overview
+This project is end to end deployment of vulnerable machine for a CTF(Capture The Flag).
+  - Jenkis pipeline is deploying the CTF and configure it:
+    - Using terraform to deploy infrastracture as code
+    - validate with scripts the machine for the CTF is vulnerable
+    - deploying a plugin on the CTFd instance and pass the outputs of the terraform
+    - with paramater all infrastracture is destroy with terraform
+### Note on AWS Credentials & IAM
+
+AWS IAM users, roles, and access keys must be created manually.
+
+This is a hard requirement due to AWS security boundaries:
+Terraform and Jenkins cannot bootstrap an AWS account without
+pre-existing credentials.
+
+This project assumes:
+- A valid AWS account already exists
+- An IAM user with the required permissions is created
+- Access keys are securely stored in Jenkins credentials
+
+All infrastructure *after that point* is fully automated.
+
+### note on SSH key handeling
+In production, SSH keys should be generated manually and stored securely. The pipeline-generated key is only for demonstration.
+## Quick Start
+
+1. Install Jenkins and Terraform (see Task 5).
+2. Add AWS credentials in Jenkins as:
+   - aws-access-key
+   - aws-secret-key
+3. Create a new Jenkins pipeline pointing to this repo.
+4. Click "Build Now".
+5. Open http://<CTFd_IP>:8000 and complete admin setup.
+6. Validate reachability at /admin/validate.
+
+
+
 # Task 1 vulnerable Ubuntu script
 
 This task configures an Ubuntu 22.04 system into an intentionally vulnerable CTF target by introducing a controlled sudo misconfiguration using the find binary.
@@ -307,6 +348,7 @@ The Jenkins pipeline is pre-configured to deploy the reachability_validator plug
 and can be accessed in http://<EC2_PUBLIC_IP>:8000/admin/validate
 
 ### Technical Requirements Fulfillment
+  - Docker Image configured to be: ctfd/ctfd:latest
   - Docker is configured with docker run easier for simple applications with singke docker
   - Basic instructuions for initial admin setup s provided above
 ---
@@ -334,6 +376,10 @@ The core logic of the validation is to check SSH avilability, as the vulnerabili
 The plugin registers a custom Blueprint, exposing the functionality via a REST API endpoint.
   - Endpoint: GET /admin/validate
   - Visibility: This allows administrators to trigger a health check via a browser or an automated monitoring tool
+
+### Verification
+  - it takes time to the CTFd docker to restarts
+  - validate with either access http://<CTFd_IP>:8000 and verify reachability at /admin/validate. or send a get request.
 
 ### Technical Requirements Fulfillment
   - Plugin can use json file that passed from terraform
@@ -480,11 +526,18 @@ The pipeline is designed with chronological flow, that assure the Infrastracture
     - catching the relevant outputs in Json
     - transfering with the plugin to the CTFd Instance and redploying the CTFd docker
   Terrafoem destory runs as always when parameter DESTROY_INFRA is triggerd
+  - clear logs and errors
 
 ---
 
-
-
+# Deliverables
+| Deliverable | Location / Folder | Notes |
+|------------|-----------------|------|
+| Bash script | `bash/` | All relevant scripts go here |
+| Terraform code for AWS | `terraform/` | Contains all Terraform configuration for AWS resources |
+| CTFd plugin source code | `ctfd/plugin/reachability_validator/` | Plugin to extend CTFd functionality |
+| Jenkins pipeline | Root directory (`Jenkinsfile`) | CI/CD pipeline definition |
+| README | Root directory (`README.md`) | Documentation and instructions |
 
 
 
