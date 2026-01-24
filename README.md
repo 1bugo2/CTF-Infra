@@ -349,6 +349,7 @@ echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
 sudo apt update
 sudo apt install jenkins
 ```
+
 ### The package installation will:
 
   - Setup Jenkins as a daemon launched on start. Run systemctl cat jenkins for more details.
@@ -360,6 +361,14 @@ sudo apt install jenkins
   - Populate /lib/systemd/system/jenkins.service with configuration parameters for the launch, e.g JENKINS_HOME
 
   - Set Jenkins to listen on port 8080. Access this port with your browser to start configuration.
+
+  - to set start at boot and run as a service manually
+
+    - to do it manually:
+  ```
+  sudo systemctl start jenkins
+  sudo systemctl enable jenkins
+  ```
 
 ### Jenkins Setup
  - to access the Jenkins UI for the first time you need to enter the password it can be accessed via running
