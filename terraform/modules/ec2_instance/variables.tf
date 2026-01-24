@@ -8,3 +8,8 @@ variable "user_data" {
   default     = null
   description = "Optional user_data script (used only for base instance build)"
 }
+variable "key_name" {
+  description = "SSH key pair name"
+  type        = string
+  default     = null
+}
