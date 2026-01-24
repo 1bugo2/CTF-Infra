@@ -486,7 +486,7 @@ we will create a SCM pipeline to access this repository Jenkinsfile
   - you don't need to tick This project is parameterized the Jenkins file will do it after first run
   - choose Pipeline script from SCM
   - Git
-  - enter this repository url
+  - enter this repository url https://gitlab.com/NoamY1/task.git
   - change branch Specifier to */main
 
 ### Note: Actual build will be overviewed in next task
