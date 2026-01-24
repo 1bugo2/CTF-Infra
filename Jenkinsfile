@@ -27,6 +27,9 @@ pipeline {
                         // Capture EC2 public IP
                         env.VULN_IP = sh(script: "terraform output -raw ctf_instance_public_ip", returnStdout: true).trim()
                         env.CTFD_IP = sh(script: "terraform output -raw ctfd_instance_public_ip", returnStdout: true).trim()
+                        
+                        if (!env.VULN_IP || !env.CTFD_IP) {
+                            error "Terraform outputs missing: VULN_IP=${env.VULN_IP}, CTFD_IP=${env.CTFD_IP}"
                     }
                 }
             }
