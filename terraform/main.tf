@@ -74,7 +74,7 @@ module "ctf_instance" {
   subnet_id         = module.networking.subnet_id
   security_group_id = module.vuln_sg.id
   user_data         = file("${path.root}/bash/setup_vuln.sh")
-  key_name          = aws_key_pair.ctf_key_pair.key_name
+  key_name          = module.ssh_key.ssh_key_name
 }
 
 # Create AMI from vuln instance
@@ -100,7 +100,7 @@ module "ctf_instance_from_ami" {
   instance_type      = "t3.small"
   subnet_id          = module.networking.subnet_id
   security_group_id  = module.vuln_sg.id
-  key_name          = aws_key_pair.ctf_key_pair.key_name
+  key_name          = module.ssh_key.ssh_key_name
 }
 
 module "ctfd_instance" {
@@ -110,6 +110,6 @@ module "ctfd_instance" {
   instance_type     = "t3.small"
   subnet_id         = module.networking.subnet_id
   security_group_id = module.ctfd_sg.id
-  key_name          = aws_key_pair.ctf_key_pair.key_name
+  key_name          = module.ssh_key.ssh_key_name
   user_data         = file("${path.root}/bash/docker_run.sh")
 }
