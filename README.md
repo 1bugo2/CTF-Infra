@@ -264,14 +264,12 @@ Once the deployment is complete, follow these steps to integrate and configure t
 
   - Access the Interface: Open your browser and navigate to http://<EC2_PUBLIC_IP>:8000.
 
-Setup Wizard:
+### Setup Wizard:
+  - create you event name and discription
+  - choose team or user Mode
+  - choose visibility setting and/or team size if applicable
+  - enter your admin username, email and password
+  - you can set the start adn end time and dates
 
-User Mode: Select "Teams" or "Users" (Standard is Teams).
-
-Admin Credentials: Create your primary admin username and password.
-
-Platform Integration:
-
-In the Admin Panel, you can configure your CTF name, logo, and theme.
-
-The Jenkins pipeline is pre-configured to deploy the reachability_validator plugin into /opt/CTFd/CTFd/plugins/.
+The Jenkins pipeline is pre-configured to deploy the reachability_validator plugin into /opt/ctf-infrastructure/ctfd/reachability_validator.
+and can be accessed in http://<EC2_PUBLIC_IP>:8000/admin/validate
