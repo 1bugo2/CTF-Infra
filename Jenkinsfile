@@ -11,7 +11,7 @@ pipeline {
         AWS_ACCESS_KEY_ID     = credentials('aws-access-key')
         AWS_SECRET_ACCESS_KEY = credentials('aws-secret-key')
         EC2_USER              = 'ubuntu'
-        SSH_KEY_FILE          = "${HOME}/.ssh/terraform-generated.pem"
+        SSH_KEY_FILE          = "${HOME}/.ssh/ctf-terraform.pem"
     }
 
     stages {
