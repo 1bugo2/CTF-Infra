@@ -435,6 +435,8 @@ we will create a SCM pipeline to access this repository Jenkinsfile
   - enter this repository url
   - change branch Specifier to */main
 
+### Note: Actual build will be overviewed in next task
+
 ### Technical Requirements Fulfillment
   - jenkins runs as aservice
   - Automatically starts on boot
@@ -444,7 +446,7 @@ we will create a SCM pipeline to access this repository Jenkinsfile
 # Task 6 Build Automation
 The automation is a Declarative Pipeline. This pipeline ensures that every deployment is repeatable, documented, and version-controlled.
 
-## The pipeline Architecture
+### The pipeline Architecture
 The pipeline is designed with chronological flow, that assure the Infrastracture is fully ready before the application deployment begin, SSH key is created in the pipeline to streamline the pipeline setup instead of setting them in aws and transferring them to Jenkins.
 
 | Stage          | Logic (Groovy/Bash)                         | Purpose                                                      |
@@ -455,6 +457,16 @@ The pipeline is designed with chronological flow, that assure the Infrastracture
 | Deployment     | `scp & ssh`                                 | **uses the SSH key** Pushes the code to the production host and triggers the Docker setup. |
 | Cleanup        | `params.DESTROY_INFRA`                      | Conditional teardown based on user input.                   |
 
+### Implementation Highlights
+  - Automated SSH Key Management: To streamline the setup, the pipeline generates a temporary SSH key pair within the Terraform run. This key is used by Jenkins to authenticate with the CTFd host, removing the need for pre-configured manual keys.
+  - Failure Handling: The pipeline includes error blocks. If the Terraform output returns an empty string for an IP, the pipeline throws a clear exception in the Jenkins console, facilitating rapid debugging.
+  - Environment Synchronization: We use Groovy's env object to pass data between stages, ensuring the Deployment stage knows exactly which IP the Infrastructure stage just created.
+### Deployment Instructions
+  - build choose build now on first run
+  - from the next run it is named build with paramaters
+  - validate:
+    - you can validate CTFd deployment and acceability to vulnerable machine via http://<CTFd_IP>:8000 and verify reachability at /admin/validate.
+    - Pipeline verifies that vulnerability can be exploited
 
 ### Technical Requirements Fulfillment
   - checkout repository is done via Jenkins SCM
