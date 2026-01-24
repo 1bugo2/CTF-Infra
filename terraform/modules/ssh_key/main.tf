@@ -15,3 +15,4 @@ resource "local_sensitive_file" "ctf_private_key" {
 resource "aws_key_pair" "ctf_key_pair" {
   key_name   = var.ssh_key_name
   public_key = tls_private_key.ctf_ssh_key.public_key_openssh
+}
