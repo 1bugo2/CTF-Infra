@@ -93,23 +93,25 @@ The design emphasizes reproducibility, clarity, and CI/CD compatibility.
 
 ### Prerequisites
 to run this terraform manually you the following:
-    - AWS key and secret with these roles:
-      - EC2 Key Pair → ec2:CreateKeyPair, ec2:DeleteKeyPair, ec2:DescribeKeyPairs
+  - AWS IAM user with this roles:
 
-      - Lookup Ubuntu AMI → ec2:DescribeImages
+    - EC2 Key Pair: ec2:CreateKeyPair, ec2:DeleteKeyPair, ec2:DescribeKeyPairs
 
-      - VPC/Subnet/Networking → ec2:CreateVpc, ec2:CreateSubnet, ec2:CreateInternetGateway, ec2:CreateRouteTable, etc.
+    - Lookup Ubuntu AMI: ec2:DescribeImages
 
-      - Security Groups → ec2:CreateSecurityGroup, ec2:AuthorizeSecurityGroupIngress, etc.
+    - VPC/Subnet/Networking: ec2:CreateVpc, ec2:CreateSubnet, ec2:CreateInternetGateway, ec2:CreateRouteTable, etc.
 
-      - Launch EC2 Instances → ec2:RunInstances, ec2:TerminateInstances, ec2:ModifyInstanceAttribute
+    - Security Groups: ec2:CreateSecurityGroup, ec2:AuthorizeSecurityGroupIngress, etc.
 
-      - Create AMIs → ec2:CreateImage, ec2:DeregisterImage, ec2:DescribeImages
+    - Launch EC2 Instances: ec2:RunInstances, ec2:TerminateInstances, ec2:ModifyInstanceAttribute
 
-      - Volumes & Snapshots → ec2:CreateSnapshot, ec2:DeleteSnapshot, ec2:CreateVolume, ec2:AttachVolume
+    - Create AMIs: ec2:CreateImage, ec2:DeregisterImage, ec2:DescribeImages
 
-      - Tagging → ec2:CreateTags, ec2:DeleteTags
-      - I used 
+    - Volumes & Snapshots: ec2:CreateSnapshot, ec2:DeleteSnapshot, ec2:CreateVolume, ec2:AttachVolume
+
+    - Tagging: ec2:CreateTags, ec2:DeleteTags
+  - I used: AmazonEC2FullAccess, AmazonVPCFullAccess (as it is a personal account)
+  - create key access key for that account
   - terraform module (if not installed run following script)
     **guide** https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli
 
@@ -246,6 +248,8 @@ These outputs are consumed by the Jenkins pipeline and passed to the CTFd plugin
 To provision the infrastructure manually:
 
 ```bash
+export AWS_ACCESS_KEY_ID=XXXX
+export AWS_SECRET_ACCESS_KEY=XXXX
 cd terraform
 terraform init
 terraform apply 
@@ -316,10 +320,83 @@ I chose to install jenkins on a EC2(ubuntu 22.04) for simplicity
 
 ## AWS Preparation (Pre-requisites)
 Before running Terraform or Jenkins, you must manually prepare the AWS environment:
-  - Create Key Pair: Create a .pem key pair (e.g., ctf-key.pem) in the AWS Console. This key is required to create an instance
+  - Create Key Pair: Create a .pem key pair (e.g., ctf-key.pem) in the AWS Console. This key is required to create an instance for the Jenkins
   - IAM user: to use terraform with same roles:
+    - use the user for terraform or create a user for Jenkins
+    - I used: AmazonEC2FullAccess, AmazonVPCFullAccess
 
+### AWS configuration
+  - launch an instance with ubuntu
+  - preferably with 4 GB of RAM or more
+  - Disk of 50 GB is advisable
+  - use the key pair you created as it is required
+  - when creating machine add inbound access via port 8080 from desired destination
 
+### Linux preperation and setup
+  - Install Java
+  ```
+sudo apt update
+sudo apt install fontconfig openjdk-21-jre
+java -version
+```
+  - long term support release
+  ```
+  sudo wget -O /etc/apt/keyrings/jenkins-keyring.asc \
+  https://pkg.jenkins.io/debian-stable/jenkins.io-2026.key
+echo "deb [signed-by=/etc/apt/keyrings/jenkins-keyring.asc]" \
+  https://pkg.jenkins.io/debian-stable binary/ | sudo tee \
+  /etc/apt/sources.list.d/jenkins.list > /dev/null
+sudo apt update
+sudo apt install jenkins
+```
+### The package installation will:
+
+  - Setup Jenkins as a daemon launched on start. Run systemctl cat jenkins for more details.
+
+  - Create a ‘jenkins’ user to run this service.
+
+  - Direct console log output to systemd-journald. Run journalctl -u jenkins.service if you are troubleshooting Jenkins.
+
+  - Populate /lib/systemd/system/jenkins.service with configuration parameters for the launch, e.g JENKINS_HOME
+
+  - Set Jenkins to listen on port 8080. Access this port with your browser to start configuration.
+
+### Jenkins Setup
+ - to access the Jenkins UI for the first time you need to enter the password it can be accessed via running
+ ```
+ sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+ ```
+  - then choose Install suggested plugins
+  - create the first admin account or skip and continue as admin
+  - customize the Jenkins URL or leave as is
+
+### Jenkins preperation
+before running the task we have to enter the aws key in prerequisite and install and configure Terraform plugin
+  - entring the aws key:
+    - go to manage>Credntials>SYstem>global credntials>adding some credentials/ add credentials
+    - choose Secret text
+      - enter the aws access key as secret and name it **aws-access-key**
+      - enter the aws secret access key as another secret and name it **aws-secret-key** 
+infrastracture
+  - installing terraform
+    - go to manage>Plugins>available Plugins
+      - install terraform Plugin
+    - go to manage>tools>terraform
+      - Add Terraform
+      - name it **terraform** same as in Jenkinsfile
+      - choose Version <latest> linux (amd64) I chose 51203
+
+Note: if secrets or tool is named in correctly Jenkins file couldn't run the Pipeline with terraform  
+
+### Pipeline creation
+we will create a SCM pipeline to access this repository Jenkinsfile
+  - create a job and name it
+  - I chose pipeline
+  - you don't need to tick This project is parameterized the Jenkins file will do it after first run
+  - choose Pipeline script from SCM
+  - Git
+  - enter this repository url
+  - change branch Specifier to */main
 
 
 
