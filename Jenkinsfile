@@ -40,17 +40,17 @@ pipeline {
                     }
 
                     // Create plugin folder locally in the workspace
-                    sh "mkdir -p ${WORKSPACE}/ctfd_plugin/ctfd/plugin/reachability_validator"
+                    sh "mkdir -p ${WORKSPACE}/ctfd/plugin/reachability_validator"
 
                     // Generate config.json dynamically
                     sh """
                     echo '{
                         "vulnerable_instance_ip": "${env.VULN_IP}",
                         "status": "deployed"
-                    }' > ${WORKSPACE}/ctfd_plugin/ctfd/plugin/reachability_validator/config.json
+                    }' > ${WORKSPACE}/ctfd/plugin/reachability_validator/config.json
                     """
 
-                    echo "SUCCESS: Vulnerable IP saved to ${WORKSPACE}/ctfd_plugin/ctfd/plugin/reachability_validator/config.json"
+                    echo "SUCCESS: Vulnerable IP saved to ${WORKSPACE}/ctfd/plugin/reachability_validator/config.json"
                 }
             }
         }
@@ -60,7 +60,7 @@ pipeline {
                 script {
                     // Copy plugin folder to /tmp on EC2
                     sh """
-                    scp -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" -r ${WORKSPACE}/ctfd_plugin/ctfd/plugin/reachability_validator/* ${EC2_USER}@${CTFD_IP}:/tmp/ctfd_plugin
+                    scp -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" -r ${WORKSPACE}/ctfd/plugin/reachability_validator/* ${EC2_USER}@${CTFD_IP}:/tmp/ctfd_plugin
                     """
 
                     // Move plugin folder to /opt with sudo
