@@ -17,8 +17,8 @@ terraform {
 
 module "ctf_ssh_key" {
   source               = "./modules/ssh_key"
-  ssh_key_name          = "ctf-lab-key"
-  ssh_private_key_path  = "~/.ssh/ctf-lab-key.pem"
+  ssh_key_name          = "ctf-terraform"
+  ssh_private_key_path  = "~/.ssh/ctf-terraform.pem"
 }
 # Base Ubuntu 22.04 AMI (used for first build)
 data "aws_ami" "ubuntu" {
