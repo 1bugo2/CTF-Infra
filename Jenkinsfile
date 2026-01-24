@@ -71,7 +71,7 @@ pipeline {
 
                     // Restart Docker container
                     sh """
-                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${CTFD_IP} "sudo docker restart ctfd"
+                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${CTFD_IP} 'bash -s' < ${WORKSPACE}/ctfd/setup_validate_plugin.sh
                     """
                 }
             }
