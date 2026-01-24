@@ -22,7 +22,7 @@ This project implements an end-to-end Capture The Flag environment showcasing a 
 - A clean slate Ubuntu machine for CTFd
 
 ---
-# Vulnerable Ubuntu Setup
+# Task 1 vulnerable Ubuntu script
 
 This task configures an Ubuntu 22.04 system into an intentionally vulnerable CTF target by introducing a controlled sudo misconfiguration using the find binary.
 
@@ -37,8 +37,6 @@ The goal is to demonstrate a sudo-based privilege escalation scenario that can b
 | `vuln_setup.sh` | Creates the vulnerable configuration |
 | `validate_vuln.sh` | Verifies the misconfiguration exists |
 | `cleanup_vuln.sh` | Removes the vulnerable configuration |
-
----
 
 ## Vulnerable Setup Script
 
@@ -68,6 +66,12 @@ This script performs the following actions:
 - killing services running by ctf user
 - Deleting all ctf user settings and user
 
+### Technical Requirements Fulfillment
+  - script creates a non root user
+  - he can run find comand without password
+  - permission is set on specificly this command and not overpermissive
+  - script verifying sudoers syntax and Effective sudo rules for, so we are not exploiting the full vulnerability
+  - I created a validate script if the vulnerability was set correctly checking if Sudo rule missing or find not executable via sudo
 
 ---
 
@@ -88,8 +92,6 @@ The infrastructure is intentionally minimal and focused on:
 - Outputting connection details for integration with CTFd  
 
 The design emphasizes reproducibility, clarity, and CI/CD compatibility.
-
----
 
 ### Prerequisites
 to run this terraform manually you the following:
@@ -242,6 +244,10 @@ Terraform exports the following outputs:
   ID of the SG of the vulnerable machines
 These outputs are consumed by the Jenkins pipeline and passed to the CTFd plugin layer.
 
+### Notes:
+  - AMI and ssh key pair has to have unique names.
+    - AMI is using name = var.ami_name != null ? var.ami_name : "ctf-vuln-ami-${timestamp()}" to remain unique
+    - SSH key in lab scenario created to stream line the pipeline in real world scenario a ssh key would have been created manuelly as they are higly sensitive
 
 ### Deployment Instructions
 
@@ -265,6 +271,15 @@ terraform destroy
 yes #when prompted to confirm deployment
 ```
 This removes all AWS resources created by this project.
+
+### Technical Requirements Fulfillment
+  - provision working infrastracture
+  - launching 3 EC2
+  - outputs IP of machines
+  - create AMI artifact and create instance from it as proof of concept
+  - Modules are used in all infrastracture actions, SSH key module is used but not advisable to reuse as SSH keys are higly sesitive and should be hanled manually
+
+---
 
 # Task 3 CTFd Deployment
 
@@ -291,6 +306,11 @@ Once the deployment is complete, follow these steps to integrate and configure t
 The Jenkins pipeline is pre-configured to deploy the reachability_validator plugin into /opt/ctf-infrastructure/ctfd/reachability_validator.
 and can be accessed in http://<EC2_PUBLIC_IP>:8000/admin/validate
 
+### Technical Requirements Fulfillment
+  - Docker is configured with docker run easier for simple applications with singke docker
+  - Basic instructuions for initial admin setup s provided above
+---
+
 # task 4 Environment reachability plugin
 
 ## Overview
@@ -314,6 +334,14 @@ The core logic of the validation is to check SSH avilability, as the vulnerabili
 The plugin registers a custom Blueprint, exposing the functionality via a REST API endpoint.
   - Endpoint: GET /admin/validate
   - Visibility: This allows administrators to trigger a health check via a browser or an automated monitoring tool
+
+### Technical Requirements Fulfillment
+  - Plugin can use json file that passed from terraform
+  - Plugin can read that file
+  - the plugin checking SSH Handshake
+  - GET http://>instanceIP>/admin/validate returns if SSH connection to <vuln.machine IP>is reachble or not, or if json is empty
+---
+
 
 # task 5 Jenkins Installation and setup
 I chose to install jenkins on a EC2(ubuntu 22.04) for simplicity
@@ -407,9 +435,41 @@ we will create a SCM pipeline to access this repository Jenkinsfile
   - enter this repository url
   - change branch Specifier to */main
 
+### Technical Requirements Fulfillment
+  - jenkins runs as aservice
+  - Automatically starts on boot
+  - Pipeline code stored in this Git repository
+---
+
+# Task 6 Build Automation
+The automation is a Declarative Pipeline. This pipeline ensures that every deployment is repeatable, documented, and version-controlled.
+
+## The pipeline Architecture
+The pipeline is designed with chronological flow, that assure the Infrastracture is fully ready before the application deployment begin, SSH key is created in the pipeline to streamline the pipeline setup instead of setting them in aws and transferring them to Jenkins.
+
+| Stage          | Logic (Groovy/Bash)                         | Purpose                                                      |
+|----------------|--------------------------------------------|--------------------------------------------------------------|
+| Infrastructure | `terraform apply -auto-approve`            | Provisions VPC, Security Groups, and EC2s, SSH key                  |
+| Output Capture | `env.VULN_IP = sh(...)`                     | Programmatically extracts the dynamic AWS IP addresses.    |
+| Data Handshake | `sh "echo '{...}' > config.json"`           | Injects the Terraform data into the Python plugin's configuration. |
+| Deployment     | `scp & ssh`                                 | **uses the SSH key** Pushes the code to the production host and triggers the Docker setup. |
+| Cleanup        | `params.DESTROY_INFRA`                      | Conditional teardown based on user input.                   |
 
 
+### Technical Requirements Fulfillment
+  - checkout repository is done via Jenkins SCM
+  - Terraform execution
+    - Infrastracture is provisioned
+    - vulnerable instance is deployed
+    - AMI created + Instnace deployed from it is deployed 
+    - CTFd instance deployed with basic docker config
+  - passing the  Terraform outputs to CTFd
+    - #optional using validate script to see if machine is vulnerable
+    - catching the relevant outputs in Json
+    - transfering with the plugin to the CTFd Instance and redploying the CTFd docker
+  Terrafoem destory runs as always when parameter DESTROY_INFRA is triggerd
 
+---
 
 
 
