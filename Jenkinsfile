@@ -26,6 +26,7 @@ pipeline {
                     script {
                         // Capture EC2 public IP
                         env.VULN_IP = sh(script: "terraform output -raw ctf_instance_public_ip", returnStdout: true).trim()
+                        env.CTFD_IP = sh(script: "terraform output -raw ctfd_instance_public_ip", returnStdout: true).trim()
                     }
                 }
             }
@@ -59,18 +60,18 @@ pipeline {
                 script {
                     // Copy plugin folder to /tmp on EC2
                     sh """
-                    scp -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" -r ${WORKSPACE}/ctfd_plugin ${EC2_USER}@${VULN_IP}:/tmp/ctfd_plugin
+                    scp -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" -r ${WORKSPACE}/ctfd_plugin ${EC2_USER}@${CTFD_IP}:/tmp/ctfd_plugin
                     """
 
                     // Move plugin folder to /opt with sudo
                     sh """
-                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${VULN_IP} \
+                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${CTFD_IP} \
                     "sudo mkdir -p /opt/CTFd/CTFd/plugins/reachability_validator && sudo mv /tmp/ctfd_plugin/* /opt/CTFd/CTFd/plugins/reachability_validator/"
                     """
 
                     // Restart Docker container
                     sh """
-                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${VULN_IP} "sudo docker restart ctfd"
+                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${CTFD_IP} "sudo docker restart ctfd"
                     """
                 }
             }
