@@ -98,26 +98,7 @@ to run this terraform manually you the following:
       - AmazonVPCFullAccess
       - IAMFullAccess
   - terraform module (if not installed run following script)
-```bash
-  #!/bin/bash
-
-# Update package list and install dependencies
-sudo apt-get update && sudo apt-get install -y gnupg software-properties-common curl
-
-# Install the HashiCorp GPG key
-curl -fsSL https://apt.releases.hashicorp.com | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
-
-# Add the official HashiCorp repository
-echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] \
-https://apt.releases.hashicorp.com $(lsb_release -cs) main" | \
-sudo tee /etc/apt/sources.list.d/hashicorp.list
-
-# Update again and install Terraform
-sudo apt-get update && sudo apt-get install -y terraform
-
-# Verify the installation
-terraform --version
-```
+    **guide** https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli
 
 
 
@@ -138,10 +119,10 @@ The Terraform configuration provisions the following resources:
   Configured with a default route (`0.0.0.0/0`) pointing to the internet gateway.  
   Associated with the public subnet.
 
-- **Security Group**  
+- **Vuln Security Group**  
   Allows:
   - SSH (port 22) from anywhere (lab-only)  
-  - Optional ICMP from anywhere (lab-only) 
+  - ICMP from anywhere (lab-only) 
 
 - **EC2 Instance (Base Image Builder)**  
   - Ubuntu 22.04  
@@ -157,6 +138,17 @@ The Terraform configuration provisions the following resources:
   - Deployed from the custom AMI  
   - Serves as the actual vulnerable CTF target
 
+- **EC2 Instance CTFd**  
+  - Ubunto 22.04 
+  - CTFd and docker installed with user_data
+
+- **CTFd Security Group**  
+  Allows:
+  - SSH (port 22) from anywhere (lab-only)
+  - port 8000 from anywhere (lab only) access to the application  
+  - ICMP from anywhere (lab-only)
+
+
 ### User-Data Injection
 
 The initial EC2 instance uses a `user_data` script to:
@@ -170,6 +162,8 @@ The initial EC2 instance uses a `user_data` script to:
 The Terraform captures the initial EC2 instance after it been missconfigured
 then redploy it to show case scalebility
 
+### CTFd deployment
+The EC2 instance uses user_data to deploy the CTFd with docker
 ### Terraform Structure
 
 Terraform files are organized under the `terraform/` directory and include:
@@ -226,9 +220,11 @@ Terraform exports the following outputs:
 - **subnet_id**  
   ID subnet deployed.
 
-- **vuln_security_group_id**  
+- **ctfd_instance_public_ip**  
   ID of the SG of the vulnerable machines
 
+- **ctfd_instance_id**  
+  ID of the SG of the vulnerable machines
 These outputs are consumed by the Jenkins pipeline and passed to the CTFd plugin layer.
 
 
@@ -253,4 +249,29 @@ yes #when prompted to confirm deployment
 ```
 This removes all AWS resources created by this project.
 
-# Task
+# Task 3 CTFd Deployment
+
+## Overview
+The deployment is handled via a shell script that performs Automated Containerization
+  the script does:
+  - Updates the system and installs the Docker engine.
+  - Ensures the Docker daemon is active and enabled on boot.
+  - Creates a persistent directory at /opt/ctfd_data to ensure CTF challenges and uploads aren't lost if the container restarts.
+  - CTFd instance on Port 8000
+## Initial admin setup
+2. Initial Admin Setup
+Once the deployment is complete, follow these steps to integrate and configure the platform:
+
+  - Access the Interface: Open your browser and navigate to http://<EC2_PUBLIC_IP>:8000.
+
+Setup Wizard:
+
+User Mode: Select "Teams" or "Users" (Standard is Teams).
+
+Admin Credentials: Create your primary admin username and password.
+
+Platform Integration:
+
+In the Admin Panel, you can configure your CTF name, logo, and theme.
+
+The Jenkins pipeline is pre-configured to deploy the reachability_validator plugin into /opt/CTFd/CTFd/plugins/.
