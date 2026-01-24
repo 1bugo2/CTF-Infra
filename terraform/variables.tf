@@ -34,3 +34,8 @@ variable "subnet_cidr" {
   default     = "10.0.1.0/24"
 }
 
+variable "ctfd_plugin_path" {
+  description = "Local path to the CTFd plugin folder"
+  type        = string
+  default     = "{$path.root}/ctfd_plugin"
+}
