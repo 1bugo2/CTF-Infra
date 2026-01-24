@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-docker run -d \
+sudo docker run -d \
   --name ctfd \
   --restart always \
   -p 8000:8000 \
@@ -10,4 +10,4 @@ docker run -d \
   --user root \
   ctfd/ctfd:latest
   
-docker restart ctfd
+sudo docker restart ctfd
