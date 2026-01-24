@@ -94,9 +94,22 @@ The design emphasizes reproducibility, clarity, and CI/CD compatibility.
 ### Prerequisites
 to run this terraform manually you the following:
     - AWS key and secret with these roles:
-      - AmazonEC2FullAccess
-      - AmazonVPCFullAccess
-      - IAMFullAccess
+      - EC2 Key Pair → ec2:CreateKeyPair, ec2:DeleteKeyPair, ec2:DescribeKeyPairs
+
+      - Lookup Ubuntu AMI → ec2:DescribeImages
+
+      - VPC/Subnet/Networking → ec2:CreateVpc, ec2:CreateSubnet, ec2:CreateInternetGateway, ec2:CreateRouteTable, etc.
+
+      - Security Groups → ec2:CreateSecurityGroup, ec2:AuthorizeSecurityGroupIngress, etc.
+
+      - Launch EC2 Instances → ec2:RunInstances, ec2:TerminateInstances, ec2:ModifyInstanceAttribute
+
+      - Create AMIs → ec2:CreateImage, ec2:DeregisterImage, ec2:DescribeImages
+
+      - Volumes & Snapshots → ec2:CreateSnapshot, ec2:DeleteSnapshot, ec2:CreateVolume, ec2:AttachVolume
+
+      - Tagging → ec2:CreateTags, ec2:DeleteTags
+      - I used 
   - terraform module (if not installed run following script)
     **guide** https://developer.hashicorp.com/terraform/tutorials/aws-get-started/install-cli
 
@@ -252,7 +265,7 @@ This removes all AWS resources created by this project.
 # Task 3 CTFd Deployment
 
 ## Overview
-The deployment is handled via a shell script that performs Automated Containerization
+The deployment is handled via a shell script that performs Automated Containerization with command docker run
   the script does:
   - Updates the system and installs the Docker engine.
   - Ensures the Docker daemon is active and enabled on boot.
@@ -264,7 +277,7 @@ Once the deployment is complete, follow these steps to integrate and configure t
 
   - Access the Interface: Open your browser and navigate to http://<EC2_PUBLIC_IP>:8000.
 
-### Setup Wizard:
+## Setup Wizard:
   - create you event name and discription
   - choose team or user Mode
   - choose visibility setting and/or team size if applicable
@@ -273,3 +286,60 @@ Once the deployment is complete, follow these steps to integrate and configure t
 
 The Jenkins pipeline is pre-configured to deploy the reachability_validator plugin into /opt/ctf-infrastructure/ctfd/reachability_validator.
 and can be accessed in http://<EC2_PUBLIC_IP>:8000/admin/validate
+
+# task 4 Environment reachability plugin
+
+## Overview
+This task involves integrating the infrastructure data (AWS IP addresses) into the CTFd application layer via a custom Python plugin.
+
+### The artifact action
+To satisfy the requirement of passing Terraform outputs to Python, the plugin uses a File-based Artifact approach.
+  - Mechanism: The Jenkins pipeline executes terraform output, captures the JSON, and writes a config.json file directly into the plugin's source directory on the EC2 instance.
+  - Docker run script sets the folder for plugin to be **/opt/ctf-infrastructure/ctfd/reachability_validator**
+  - the plugin looks for the json file in it own directory
+### the Validation action
+The core logic of the validation is to check SSH avilability, as the vulnerability can be accessed via ssh it is more acurate then ICMP
+ - Target is Port 22 (SSH) on vulnerable instance
+ - Uses the Python socket library with a 3-second timeout to prevent the CTFd UI from hanging during the check
+ - Logic:
+  - Extracts vulnerable_instance_ip from the JSON artifact
+  - Attempts a stream connection
+  - Returns a JSON response with the success/fail status and the target IP
+
+### API exposure
+The plugin registers a custom Blueprint, exposing the functionality via a REST API endpoint.
+  - Endpoint: GET /admin/validate
+  - Visibility: This allows administrators to trigger a health check via a browser or an automated monitoring tool
+
+# task 5 Jenkins Installation and setup
+I chose to install jenkins on a EC2(ubuntu 22.04) for simplicity
+
+## AWS Preparation (Pre-requisites)
+Before running Terraform or Jenkins, you must manually prepare the AWS environment:
+  - Create Key Pair: Create a .pem key pair (e.g., ctf-key.pem) in the AWS Console. This key is required to create an instance
+  - IAM user: to use terraform with same roles:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
