@@ -3,7 +3,7 @@ output "private_key_path" {
   value       = pathexpand(var.ssh_private_key_path)
 }
 
-output "aws_key_name" {
+output "ssh_key_name" {
   description = "AWS key pair name"
   value       = aws_key_pair.ctf_key_pair.key_name
 }
