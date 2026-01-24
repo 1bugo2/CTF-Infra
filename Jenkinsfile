@@ -39,7 +39,7 @@ pipeline {
             steps {
                 script {
                     sh """
-                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${VULN_IP} 'bash -s' < ${WORKSPACE}/bash/validate_vuln.sh 2>&1
+                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${VULN_IP} 'bash -s' < "${WORKSPACE}/bash/validate_vuln.sh" 2>&1
                     """
                 }
             }
@@ -59,7 +59,7 @@ pipeline {
                     echo '{
                         "vulnerable_instance_ip": "${env.VULN_IP}",
                         "status": "deployed"
-                    }' > ${WORKSPACE}/ctfd/plugin/reachability_validator/config.json
+                    }' > "${WORKSPACE}/ctfd/plugin/reachability_validator/config.json"
                     """
 
                     echo "SUCCESS: Vulnerable IP saved to ${WORKSPACE}/ctfd/plugin/reachability_validator/config.json"
@@ -72,7 +72,7 @@ pipeline {
                 script {
                     // Copy plugin folder to /tmp on EC2
                     sh """
-                    scp -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" -r ${WORKSPACE}/ctfd/plugin/reachability_validator/* ${EC2_USER}@${CTFD_IP}:/tmp/ctfd_plugin
+                    scp -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" -r "${WORKSPACE}/ctfd/plugin/reachability_validator/"* ${EC2_USER}@${CTFD_IP}:/tmp/ctfd_plugin
                     """
 
                     // Move plugin folder to /opt with sudo
@@ -83,7 +83,7 @@ pipeline {
 
                     // re-configuring docker
                     sh """
-                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${CTFD_IP} 'bash -s' < ${WORKSPACE}/ctfd/setup_validate_plugin.sh
+                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${CTFD_IP} 'bash -s' < "${WORKSPACE}/ctfd/setup_validate_plugin.sh"
                     """
                 }
             }
