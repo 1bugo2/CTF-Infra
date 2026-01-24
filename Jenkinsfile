@@ -39,7 +39,7 @@ pipeline {
             steps {
                 script {
                     sh """
-                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${VULN_IP} 'bash -s' < ${WORKSPACE}/bash/validate_vuln.sh
+                    ssh -o StrictHostKeyChecking=no -i "${SSH_KEY_FILE}" ${EC2_USER}@${VULN_IP} 'bash -s' < ${WORKSPACE}/bash/validate_vuln.sh 2>&1
                     """
                 }
             }
