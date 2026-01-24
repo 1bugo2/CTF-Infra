@@ -115,3 +115,14 @@ module "ctf_instance_from_ami" {
   security_group_id  = module.vuln_sg.id
   key_name          = aws_key_pair.ctf_key_pair.key_name
 }
+
+module "ctfd_instance" {
+  source            = "./modules/ec2_instance"
+  name              = "ctfd-instance"
+  ami               = data.aws_ami.ubuntu.id
+  instance_type     = "t3.small"
+  subnet_id         = module.networking.subnet_id
+  security_group_id = module.ctfd_sg.id
+  key_name          = aws_key_pair.ctf_key_pair.key_name
+  user_data         = file("${path.root}/bash/setup_ctfd.sh")
+}
