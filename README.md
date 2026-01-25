@@ -328,6 +328,9 @@ This removes all AWS resources created by this project.
   - create AMI artifact and create instance from it as proof of concept
   - Modules are used in all infrastracture actions, SSH key module is used but not advisable to reuse as SSH keys are higly sesitive and should be hanled manually
 
+
+#### references
+https://developer.hashicorp.com/terraform
 ---
 
 # Task 3 CTFd Deployment
@@ -412,7 +415,7 @@ Before running Terraform or Jenkins, you must manually prepare the AWS environme
   - preferably with 4 GB of RAM or more
   - Disk of 50 GB is advisable
   - use the key pair you created as it is required
-  - when creating machine add inbound access via port 8080 from desired destination
+  - when creating machine add inbound access via port 8080 from desired destination in security group.
 
 ### Linux preperation and setup
   - Install Java
@@ -453,6 +456,7 @@ sudo apt install jenkins
   ```
 
 ### Jenkins Setup
+You can now access Jenkins via http://<Jenkins_IP>:8080
  - to access the Jenkins UI for the first time you need to enter the password it can be accessed via running
  ```
  sudo cat /var/lib/jenkins/secrets/initialAdminPassword
