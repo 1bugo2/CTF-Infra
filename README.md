@@ -495,6 +495,10 @@ we will create a SCM pipeline to access this repository Jenkinsfile
 
 ### Note: Actual build will be overviewed in next task
 
+#### references
+https://www.jenkins.io/doc/book/installing/linux/
+
+
 ### Technical Requirements Fulfillment
   - jenkins runs as aservice
   - Automatically starts on boot
