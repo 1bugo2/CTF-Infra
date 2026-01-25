@@ -87,8 +87,25 @@ pipeline {
                     """
                 }
             }
+    
         }
-    }
+
+        stage('Summary') {
+            steps {
+                script {
+                    echo "================================================="
+                    echo "CTFd is available at:"
+                    echo "http://${env.CTFD_IP}:8000"
+                    echo ""
+                    echo "Admin panel:"
+                    echo "http://${env.CTFD_IP}:8000/admin"
+                    echo "================================================="
+                    }
+                }
+            }   
+
+        }
+
 
     post {
         always {
